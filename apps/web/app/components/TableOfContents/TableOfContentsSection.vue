@@ -11,37 +11,40 @@
       </div>
       <div class="flex items-center gap-1.5 flex-none">
         <template v-if="section.id === 'content'">
-          <button
-            type="button"
-            class="w-7 h-7 rounded-md flex items-center justify-center border border-editor-border text-editor-text-default hover:bg-editor-surface transition-colors"
-            data-testid="toc-copy-page-template"
-            :title="getEditorTranslation('copy-page-content')"
-            :aria-label="getEditorTranslation('copy-page-content')"
-            @click="copyPageBlocks"
-          >
-            <CopyIcon class="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            class="w-7 h-7 rounded-md flex items-center justify-center border border-editor-border text-editor-text-default hover:bg-editor-surface transition-colors"
-            data-testid="toc-paste-page-template"
-            :title="getEditorTranslation('paste-page-content')"
-            :aria-label="getEditorTranslation('paste-page-content')"
-            @click="requestPaste"
-          >
-            <PasteIcon class="w-4 h-4" />
-          </button>
+          <SfTooltip :label="getEditorTranslation('copy-page-content')" placement="bottom">
+            <button
+              type="button"
+              class="w-7 h-7 rounded-md flex items-center justify-center border border-editor-border text-editor-text-default hover:bg-editor-surface transition-colors"
+              data-testid="toc-copy-page-template"
+              :aria-label="getEditorTranslation('copy-page-content')"
+              @click="copyPageBlocks"
+            >
+              <CopyIcon class="w-4 h-4" />
+            </button>
+          </SfTooltip>
+          <SfTooltip :label="getEditorTranslation('paste-page-content')" placement="bottom">
+            <button
+              type="button"
+              class="w-7 h-7 rounded-md flex items-center justify-center border border-editor-border text-editor-text-default hover:bg-editor-surface transition-colors"
+              data-testid="toc-paste-page-template"
+              :aria-label="getEditorTranslation('paste-page-content')"
+              @click="requestPaste"
+            >
+              <PasteIcon class="w-4 h-4" />
+            </button>
+          </SfTooltip>
         </template>
-        <button
-          type="button"
-          class="w-7 h-7 rounded-md flex items-center justify-center border border-editor-accent/40 text-editor-accent hover:bg-editor-accent/[4%] transition-colors"
-          :data-testid="`toc-add-${section.id}-inline`"
-          :title="getEditorTranslation('add-to-section', { section: section.label })"
-          :aria-label="getEditorTranslation('add-to-section', { section: section.label })"
-          @click="addAtTopForSection($event, section)"
-        >
-          <SfIconAdd size="xs" />
-        </button>
+        <SfTooltip :label="getEditorTranslation('add-to-section', { section: section.label })" placement="bottom">
+          <button
+            type="button"
+            class="w-7 h-7 rounded-md flex items-center justify-center border border-editor-accent/40 text-editor-accent hover:bg-editor-accent/[4%] transition-colors"
+            :data-testid="`toc-add-${section.id}-inline`"
+            :aria-label="getEditorTranslation('add-to-section', { section: section.label })"
+            @click="addAtTopForSection($event, section)"
+          >
+            <SfIconAdd size="xs" />
+          </button>
+        </SfTooltip>
       </div>
     </header>
 
@@ -84,7 +87,7 @@
 </template>
 
 <script setup lang="ts">
-import { SfIconAdd } from '@storefront-ui/vue';
+import { SfIconAdd, SfTooltip } from '@storefront-ui/vue';
 import draggable from 'vuedraggable/src/vuedraggable';
 import type { Block } from '@plentymarkets/shop-api';
 import type { DragEvent } from '~/components/EditableBlocks/types';

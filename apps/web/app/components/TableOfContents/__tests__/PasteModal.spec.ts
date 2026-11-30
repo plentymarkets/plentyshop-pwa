@@ -36,14 +36,16 @@ describe('TableOfContents PasteModal', () => {
     wrapper.unmount();
   });
 
-  it('should underline partly compatible blocks with a tooltip listing what is left out', async () => {
+  it('should underline partly compatible blocks and list what is left out in a tooltip', async () => {
     const wrapper = await mountSuspended(PasteModal, { attachTo: document.body });
 
-    const label = query('partial')[0]?.querySelector('span');
+    const partial = query('partial')[0];
 
-    expect(label?.className).toContain('decoration-dotted');
-    expect(label?.getAttribute('title')).toBe('ImageGallery');
-    expect(query('compatible')[0]?.querySelector('span')?.className).not.toContain('decoration-dotted');
+    expect(partial?.querySelector('.decoration-dotted')?.textContent).toContain('Layout');
+    partial?.querySelector('.decoration-dotted')?.parentElement?.dispatchEvent(new MouseEvent('mouseenter'));
+    await nextTick();
+    expect(partial?.textContent).toContain('ImageGallery');
+    expect(query('compatible')[0]?.querySelector('.decoration-dotted')).toBeNull();
     wrapper.unmount();
   });
 

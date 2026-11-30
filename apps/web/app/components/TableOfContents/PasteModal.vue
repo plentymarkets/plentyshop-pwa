@@ -53,11 +53,10 @@
             class="flex-none mt-0.5 text-warning-700"
             :aria-label="getEditorTranslation(`status-${entry.status}`)"
           />
-          <span
-            :class="entry.status === 'partial' && 'underline decoration-dotted underline-offset-4 cursor-help'"
-            :title="entry.status === 'partial' ? entry.skipped.join(', ') : undefined"
-            >{{ entry.name }}</span
-          >
+          <SfTooltip v-if="entry.status === 'partial'" :label="entry.skipped.join(', ')" placement="right">
+            <span class="underline decoration-dotted underline-offset-4 cursor-help">{{ entry.name }}</span>
+          </SfTooltip>
+          <span v-else>{{ entry.name }}</span>
         </li>
       </ul>
     </div>
@@ -86,7 +85,7 @@
 </template>
 
 <script setup lang="ts">
-import { SfIconClose, SfIconCheckCircle, SfIconWarning } from '@storefront-ui/vue';
+import { SfIconClose, SfIconCheckCircle, SfIconWarning, SfTooltip } from '@storefront-ui/vue';
 
 const { pendingPaste, cancelPaste, confirmPaste } = useBlockClipboard();
 
