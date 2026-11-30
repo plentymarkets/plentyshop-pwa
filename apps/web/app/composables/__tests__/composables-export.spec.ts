@@ -13,6 +13,7 @@ describe('composables index exports', () => {
   const editorComposablesBlacklist = [
     'useTableOfContents',
     'useBlockManager',
+    'useBlockClipboard',
     'useBlocksMutations',
     'useBlocksList',
     'useAddBlockPopover',
