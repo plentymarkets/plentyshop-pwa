@@ -17,6 +17,17 @@ export const regenerateBlockUuids = (blocks: Block[]): void => {
   }
 };
 
+const isValidBlock = (block: unknown): boolean => {
+  if (typeof block !== 'object' || block === null) {
+    return false;
+  }
+  const { name, meta, content } = block as Partial<Block>;
+  if (typeof name !== 'string' || typeof meta !== 'object' || meta === null) {
+    return false;
+  }
+  return !Array.isArray(content) || content.every(isValidBlock);
+};
+
 const isPageBodyBlock = (block: Block) => !isGlobalBlock(block) && !block.meta?.isGlobalTemplate;
 
 /**
@@ -32,7 +43,8 @@ export const serializePageTemplate = (blocks: Block[]): string => {
 };
 
 /**
- * Parses clipboard text into page body blocks. Returns `null` if the text is not a valid page template.
+ * Parses clipboard text into page body blocks. Returns `null` if the text is not a valid page template, including when any block (nested ones too)
+ * lacks a name or `meta`.
  */
 export const parsePageTemplate = (text: string): Block[] | null => {
   try {
@@ -40,7 +52,8 @@ export const parsePageTemplate = (text: string): Block[] | null => {
     if (
       parsed?.kind !== PAGE_TEMPLATE_CLIPBOARD_KIND ||
       parsed.version !== PAGE_TEMPLATE_CLIPBOARD_VERSION ||
-      !Array.isArray(parsed.blocks)
+      !Array.isArray(parsed.blocks) ||
+      !parsed.blocks.every(isValidBlock)
     ) {
       return null;
     }

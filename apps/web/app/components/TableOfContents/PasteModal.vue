@@ -88,6 +88,9 @@
 import { SfIconClose, SfIconCheckCircle, SfIconWarning, SfTooltip } from '@storefront-ui/vue';
 
 const { pendingPaste, cancelPaste, confirmPaste } = useBlockClipboard();
+const route = useRoute();
+
+watch(() => route.path, cancelPaste);
 
 const entries = computed(() =>
   (pendingPaste.value?.entries ?? []).map((entry) => ({

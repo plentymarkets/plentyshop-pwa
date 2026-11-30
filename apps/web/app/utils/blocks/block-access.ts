@@ -3,16 +3,40 @@ import type { BlocksList, BlocksListContext } from '~/composables/useBlocksList/
 import type { BlockCompatibility, FilteredPageBlocks } from './types';
 import { EMPTY_GRID_BLOCK_NAME } from './block-names';
 
+const collectNestedNames = (blocks: unknown, names: Set<string>) => {
+  if (!Array.isArray(blocks)) {
+    return;
+  }
+  for (const block of blocks as Block[]) {
+    names.add(block.name);
+    collectNestedNames(block.content, names);
+  }
+};
+
 /**
  * Maps each block name (taken from the variation templates, not the category's `blockName` grouping)
  * to the page contexts that may use it. A name offered by several categories is allowed if any of them allows it.
+ * Blocks that only ever appear nested inside another variation inherit that category's contexts;
+ * names offered as a variation of their own keep only their own categories' contexts.
  */
 export const getBlockAccessMap = (blocksLists: BlocksList): Map<string, BlocksListContext[]> => {
   const accessMap = new Map<string, BlocksListContext[]>();
-  for (const category of Object.values(blocksLists)) {
-    for (const variation of category.variations) {
-      const name = variation.template?.en?.name;
-      if (name) {
+  const variations = Object.values(blocksLists).flatMap((category) =>
+    category.variations.map((variation) => ({ category, template: variation.template?.en })),
+  );
+
+  for (const { category, template } of variations) {
+    if (template?.name) {
+      accessMap.set(template.name, [...(accessMap.get(template.name) ?? []), ...(category.accessControl ?? [])]);
+    }
+  }
+
+  const rootNames = new Set(accessMap.keys());
+  for (const { category, template } of variations) {
+    const nestedNames = new Set<string>();
+    collectNestedNames(template?.content, nestedNames);
+    for (const name of nestedNames) {
+      if (!rootNames.has(name)) {
         accessMap.set(name, [...(accessMap.get(name) ?? []), ...(category.accessControl ?? [])]);
       }
     }

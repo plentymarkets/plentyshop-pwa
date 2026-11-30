@@ -30,6 +30,17 @@ describe('page-template-clipboard', () => {
     expect(child?.meta.uuid).not.toBe('b');
   });
 
+  it('should reject a template with a block without meta, also when nested', () => {
+    const nested = { name: 'MultiGrid', type: 'structure', meta: { uuid: 'a' }, content: [{ name: 'TextCard' }] };
+    const text = JSON.stringify({
+      kind: PAGE_TEMPLATE_CLIPBOARD_KIND,
+      version: PAGE_TEMPLATE_CLIPBOARD_VERSION,
+      blocks: [nested],
+    });
+
+    expect(parsePageTemplate(text)).toBeNull();
+  });
+
   it.each([
     ['plain text', 'hello'],
     ['wrong kind', JSON.stringify({ kind: 'x', version: PAGE_TEMPLATE_CLIPBOARD_VERSION, blocks: [] })],

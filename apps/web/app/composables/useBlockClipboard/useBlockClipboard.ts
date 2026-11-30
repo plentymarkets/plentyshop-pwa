@@ -4,11 +4,16 @@
  * for a confirmation, then `confirmPaste` replaces the page body.
  */
 export const useBlockClipboard = () => {
-  const pendingPaste = useState<FilteredPageBlocks | null>('useBlockClipboard', () => null);
-  const { pageBlocks, updateBlocks } = useBlocks();
+  const pendingPaste = useState<PendingPagePaste | null>('useBlockClipboard', () => null);
+  const { pageBlocks, updateBlocks, cancelCleanDataSync } = useBlocks();
+  const { closeBlocksConfigurationDrawer } = useSiteConfiguration();
+  const route = useRoute();
+  const { $i18n } = useNuxtApp();
   const { isEditingEnabled } = useEditor();
   const { send } = useNotification();
   const { blocksLists, blocksListContext, getBlocksLists } = useBlocksList();
+
+  const getTarget = () => `${route.path}|${$i18n.locale.value}`;
 
   const copyPageBlocks = async () => {
     try {
@@ -22,6 +27,7 @@ export const useBlockClipboard = () => {
   };
 
   const requestPaste = async () => {
+    const target = getTarget();
     try {
       const blocks = parsePageTemplate(await navigator.clipboard.readText());
       if (!blocks) {
@@ -35,12 +41,15 @@ export const useBlockClipboard = () => {
       if (!Object.keys(blocksLists.value).length) {
         await getBlocksLists();
       }
-      pendingPaste.value = filterBlocksForContext(
-        blocks,
-        blocksListContext.value,
-        getBlockAccessMap(blocksLists.value),
-        (name) => Boolean(getBlockLoader(name)),
-      );
+      if (target !== getTarget()) {
+        return false;
+      }
+      pendingPaste.value = {
+        ...filterBlocksForContext(blocks, blocksListContext.value, getBlockAccessMap(blocksLists.value), (name) =>
+          Boolean(getBlockLoader(name)),
+        ),
+        target,
+      };
       return true;
     } catch {
       send({ message: getEditorUITranslation('pageTemplatePasteError'), type: 'negative' });
@@ -57,13 +66,22 @@ export const useBlockClipboard = () => {
     if (!pending) {
       return;
     }
-    const blocks = deepClone(pending.blocks);
-    regenerateBlockUuids(blocks);
-    migrateAllBlocks(blocks);
-    updateBlocks(blocks);
-    isEditingEnabled.value = true;
     pendingPaste.value = null;
-    send({ message: getEditorUITranslation('pageTemplatePasted'), type: 'positive' });
+    if (pending.target !== getTarget()) {
+      return;
+    }
+    try {
+      const blocks = deepClone(pending.blocks);
+      regenerateBlockUuids(blocks);
+      migrateAllBlocks(blocks);
+      cancelCleanDataSync();
+      updateBlocks(blocks);
+      closeBlocksConfigurationDrawer();
+      isEditingEnabled.value = true;
+      send({ message: getEditorUITranslation('pageTemplatePasted'), type: 'positive' });
+    } catch {
+      send({ message: getEditorUITranslation('pageTemplatePasteError'), type: 'negative' });
+    }
   };
 
   return { pendingPaste, copyPageBlocks, requestPaste, cancelPaste, confirmPaste };

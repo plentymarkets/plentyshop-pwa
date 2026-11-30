@@ -7,7 +7,9 @@ import PasteModal from '../PasteModal.vue';
 const confirmPaste = vi.fn();
 const cancelPaste = vi.fn();
 const pendingPaste = ref<FilteredPageBlocks | null>(null);
+const route = reactive({ path: '/category', meta: {} });
 
+mockNuxtImport('useRoute', () => () => route);
 mockNuxtImport('useBlockClipboard', () => () => ({ pendingPaste, confirmPaste, cancelPaste }));
 
 const block = (name: string) => ({ name, type: 'content', meta: { uuid: name }, content: [] }) as unknown as Block;
@@ -16,6 +18,7 @@ const query = (status: string) => document.body.querySelectorAll(`[data-testid="
 describe('TableOfContents PasteModal', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    route.path = '/category';
     pendingPaste.value = {
       blocks: [block('TextCard'), block('MultiGrid')],
       entries: [
@@ -84,6 +87,16 @@ describe('TableOfContents PasteModal', () => {
     const wrapper = await mountSuspended(PasteModal, { attachTo: document.body });
 
     expect(document.body.querySelector('[data-testid="paste-modal-replaced"]')).toBeNull();
+    wrapper.unmount();
+  });
+
+  it('should cancel the pending paste when the page changes', async () => {
+    const wrapper = await mountSuspended(PasteModal, { attachTo: document.body });
+
+    route.path = '/product';
+    await nextTick();
+
+    expect(cancelPaste).toHaveBeenCalled();
     wrapper.unmount();
   });
 

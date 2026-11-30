@@ -20,6 +20,24 @@ const blocksLists = {
 } as unknown as BlocksList;
 
 const accessMap = getBlockAccessMap(blocksLists);
+
+const nestedLists = {
+  header: {
+    ...list('Header', ['content'], ['Carousel']),
+    variations: [
+      {
+        title: 'Announcement',
+        template: { en: { name: 'Carousel', content: [{ name: 'AnnouncementBar', content: [] }] } },
+      },
+    ],
+  },
+  carousel: list('Carousel', ['content', 'product'], ['Carousel']),
+  image: list('Image', ['content', 'product'], ['Image']),
+  grid: {
+    ...list('Grid', ['content'], ['MultiGrid']),
+    variations: [{ title: 'Grid', template: { en: { name: 'MultiGrid', content: [{ name: 'Image', content: [] }] } } }],
+  },
+} as unknown as BlocksList;
 const supported = (name: string) => name !== 'Unknown';
 
 describe('block-access', () => {
@@ -84,5 +102,26 @@ describe('block-access', () => {
       { name: 'MultiGrid', status: 'partial', skipped: ['PriceCard'] },
       { name: 'PriceCard', status: 'incompatible', skipped: ['PriceCard'] },
     ]);
+  });
+
+  it('should let blocks that only appear nested inherit the access of the variation containing them', () => {
+    const nestedMap = getBlockAccessMap(nestedLists);
+
+    expect(nestedMap.get('AnnouncementBar')).toEqual(['content']);
+  });
+
+  it('should not restrict a block offered as its own variation because it is nested elsewhere', () => {
+    const nestedMap = getBlockAccessMap(nestedLists);
+
+    expect(nestedMap.get('Image')).toEqual(['content', 'product']);
+  });
+
+  it('should skip a nested-only block on a page its variation is not available on', () => {
+    const nestedMap = getBlockAccessMap(nestedLists);
+    const carousel = block('Carousel', [block('AnnouncementBar', [], 0)]);
+
+    const result = filterBlocksForContext([carousel], 'product', nestedMap, supported);
+
+    expect(result.entries[0]?.skipped).toContain('AnnouncementBar');
   });
 });

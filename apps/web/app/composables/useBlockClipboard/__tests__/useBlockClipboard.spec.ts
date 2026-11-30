@@ -5,10 +5,15 @@ import { useBlockClipboard } from '../useBlockClipboard';
 
 const send = vi.fn();
 const updateBlocks = vi.fn();
+const cancelCleanDataSync = vi.fn();
+const closeBlocksConfigurationDrawer = vi.fn();
+const route = reactive({ path: '/category', meta: {} });
 const isEditingEnabled = ref(false);
 const pageBlocks = ref<Block[]>([]);
 
-mockNuxtImport('useBlocks', () => () => ({ pageBlocks, updateBlocks }));
+mockNuxtImport('useBlocks', () => () => ({ pageBlocks, updateBlocks, cancelCleanDataSync }));
+mockNuxtImport('useSiteConfiguration', () => () => ({ closeBlocksConfigurationDrawer }));
+mockNuxtImport('useRoute', () => () => route);
 mockNuxtImport('useEditor', () => () => ({ isEditingEnabled }));
 const blocksLists = ref({
   'item-page': {
@@ -31,6 +36,7 @@ describe('useBlockClipboard', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     useState('useBlockClipboard').value = null;
+    route.path = '/category';
     isEditingEnabled.value = false;
     pageBlocks.value = [block('HeaderContainer', 'h'), block('Banner', 'a')];
     vi.stubGlobal('navigator', { clipboard: { writeText, readText } });
@@ -74,6 +80,62 @@ describe('useBlockClipboard', () => {
     expect(pasted[0]?.meta.uuid).not.toBe('a');
     expect(isEditingEnabled.value).toBe(true);
     expect(pendingPaste.value).toBeNull();
+  });
+
+  it('should cancel the clean data sync and close the settings drawer before replacing the page', async () => {
+    const order: string[] = [];
+    cancelCleanDataSync.mockImplementation(() => order.push('cancelSync'));
+    updateBlocks.mockImplementation(() => order.push('update'));
+    closeBlocksConfigurationDrawer.mockImplementation(() => order.push('closeDrawer'));
+    readText.mockResolvedValue(
+      JSON.stringify({ kind: 'plentyshop-page-template', version: 1, blocks: [block('Banner', 'b')] }),
+    );
+    const { requestPaste, confirmPaste } = useBlockClipboard();
+    await requestPaste();
+
+    confirmPaste();
+
+    expect(order).toEqual(['cancelSync', 'update', 'closeDrawer']);
+  });
+
+  it('should discard the pending paste when the target page changed before confirming', async () => {
+    readText.mockResolvedValue(
+      JSON.stringify({ kind: 'plentyshop-page-template', version: 1, blocks: [block('Banner', 'b')] }),
+    );
+    const { requestPaste, confirmPaste, pendingPaste } = useBlockClipboard();
+    await requestPaste();
+
+    route.path = '/product';
+    confirmPaste();
+
+    expect(updateBlocks).not.toHaveBeenCalled();
+    expect(pendingPaste.value).toBeNull();
+  });
+
+  it('should not prepare a paste when the target page changed while reading the clipboard', async () => {
+    readText.mockImplementation(async () => {
+      route.path = '/product';
+      return JSON.stringify({ kind: 'plentyshop-page-template', version: 1, blocks: [block('Banner', 'b')] });
+    });
+    const { requestPaste, pendingPaste } = useBlockClipboard();
+
+    await requestPaste();
+
+    expect(pendingPaste.value).toBeNull();
+  });
+
+  it('should notify instead of throwing when a pending block is malformed', async () => {
+    const { confirmPaste, pendingPaste } = useBlockClipboard();
+    pendingPaste.value = {
+      blocks: [{ name: 'Banner', type: 'content', content: [] } as unknown as Block],
+      entries: [],
+      target: '/category|en',
+    };
+    route.path = '/category';
+
+    expect(() => confirmPaste()).not.toThrow();
+    expect(updateBlocks).not.toHaveBeenCalled();
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ type: 'negative' }));
   });
 
   it('should not change the page when the paste is cancelled', async () => {
