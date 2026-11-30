@@ -1,6 +1,7 @@
 import { PageObject } from './PageObject';
 
-// Chrome 158 reports the computed value of `flex-end` as `flow-end`
+// Chrome 158 reports the computed values of `flex-start`/`flex-end` as `flow-start`/`flow-end`
+const FLEX_START_PATTERN = /^(flex|flow)-start$/;
 const FLEX_END_PATTERN = /^(flex|flow)-end$/;
 
 export class BannerSliderObject extends PageObject {
@@ -159,7 +160,10 @@ export class BannerSliderObject extends PageObject {
 
   alignBoxTopX() {
     cy.get('[data-testid="slider-textbox-align-x-top"]').should('exist').click();
-    cy.get('[data-testid^="banner-overlay-"]').first().should('have.css', 'justify-content', 'flex-start');
+    cy.get('[data-testid^="banner-overlay-"]')
+      .first()
+      .should('have.css', 'justify-content')
+      .and('match', FLEX_START_PATTERN);
   }
 
   alignBoxCenterY() {
@@ -174,7 +178,10 @@ export class BannerSliderObject extends PageObject {
 
   alignBoxLeftY() {
     cy.get('[data-testid="slider-textbox-align-y-left"]').should('exist').click();
-    cy.get('[data-testid^="banner-overlay-"]').first().should('have.css', 'align-items', 'flex-start');
+    cy.get('[data-testid^="banner-overlay-"]')
+      .first()
+      .should('have.css', 'align-items')
+      .and('match', FLEX_START_PATTERN);
   }
 
   textAlignCenter() {
