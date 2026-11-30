@@ -3,7 +3,7 @@ import postCodeMapper from '../../fixtures/postCodeMapper.json';
 import { CheckoutPageObject } from '../../support/pageObjects/CheckoutPageObject';
 
 const checkout = new CheckoutPageObject();
-const selectedCountry = Cypress.env('POST_CODE_VALIDATION_COUNTRY');
+const selectedCountry = Cypress.expose('POST_CODE_VALIDATION_COUNTRY');
 const countryList = selectedCountry ? postCodeMapper.filter((c) => c.name === selectedCountry) : postCodeMapper;
 
 if (selectedCountry && countryList.length === 0) throw new Error(`Country "${selectedCountry}" not found.`);

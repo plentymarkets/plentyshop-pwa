@@ -81,7 +81,7 @@ Cypress.Commands.add(
       basketItemOrderParams,
     };
 
-    const configID = Cypress.env('CONFIG_ID') ?? '';
+    const configID = Cypress.expose('CONFIG_ID') ?? '';
 
     cy.request({
       method: 'POST',
