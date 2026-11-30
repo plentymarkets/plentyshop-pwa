@@ -23,6 +23,8 @@ export default defineConfig({
   screenshotsFolder: '__tests__/report/screenshots',
   video: false,
   chromeWebSecurity: false,
+  // Cypress 16 changed the default to 0; keep the previous delay so typing triggers the app's input handlers
+  keystrokeDelay: 10,
   // Non-sensitive values readable in the browser via Cypress.expose()
   expose: {
     DEFAULT_FEEDBACK_ITEMS_PER_PAGE: 10,

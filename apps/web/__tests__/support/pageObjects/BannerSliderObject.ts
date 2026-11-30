@@ -1,5 +1,8 @@
 import { PageObject } from './PageObject';
 
+// Chrome 158 reports the computed value of `flex-end` as `flow-end`
+const FLEX_END_PATTERN = /^(flex|flow)-end$/;
+
 export class BannerSliderObject extends PageObject {
   getFirstBannerBlockUuid(): Cypress.Chainable<string> {
     return cy
@@ -148,7 +151,10 @@ export class BannerSliderObject extends PageObject {
 
   alignBoxBottomX() {
     cy.get('[data-testid="slider-textbox-align-x-bottom"]').should('exist').click();
-    cy.get('[data-testid^="banner-overlay-"]').first().should('have.css', 'justify-content', 'flex-end');
+    cy.get('[data-testid^="banner-overlay-"]')
+      .first()
+      .should('have.css', 'justify-content')
+      .and('match', FLEX_END_PATTERN);
   }
 
   alignBoxTopX() {
@@ -163,7 +169,7 @@ export class BannerSliderObject extends PageObject {
 
   alignBoxRightY() {
     cy.get('[data-testid="slider-textbox-align-y-right"]').should('exist').click();
-    cy.get('[data-testid^="banner-overlay-"]').first().should('have.css', 'align-items', 'flex-end');
+    cy.get('[data-testid^="banner-overlay-"]').first().should('have.css', 'align-items').and('match', FLEX_END_PATTERN);
   }
 
   alignBoxLeftY() {
