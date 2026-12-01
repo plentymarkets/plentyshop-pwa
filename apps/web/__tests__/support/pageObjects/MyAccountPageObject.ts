@@ -17,6 +17,18 @@ export class MyAccountPageObject extends PageObject {
     return this;
   }
 
+  /**
+   * Waits for the full page reload that follows a login on the login page.
+   * Without it, clicks can land before hydration and trigger full page loads instead of client-side navigation.
+   * The pathname check comes first because the login page itself is already hydrated.
+   */
+  waitForLoginRedirect(path = paths.home) {
+    cy.location('pathname').should('eq', path);
+    cy.get('body.hydrated');
+
+    return this;
+  }
+
   get accountDataListItem() {
     return cy.get(`a[href="${paths.account}"]`);
   }
