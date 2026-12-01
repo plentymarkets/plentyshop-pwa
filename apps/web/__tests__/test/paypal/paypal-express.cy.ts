@@ -38,7 +38,6 @@ describe('PayPal Express Flows', () => {
     cy.wait('@getSession');
 
     cartPage.openCart();
-    cy.wait(['@getSession']);
     cy.env(['E2E_TEST_PAYPAL_EMAIL', 'E2E_TEST_PAYPAL_PASSWORD']).then(
       ({ E2E_TEST_PAYPAL_EMAIL, E2E_TEST_PAYPAL_PASSWORD }) => {
         cy.paypalFlow(E2E_TEST_PAYPAL_EMAIL ?? '', E2E_TEST_PAYPAL_PASSWORD ?? '', false);
