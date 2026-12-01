@@ -107,6 +107,16 @@ const contentRef = ref<HTMLElement | null>(null);
 const previewContainerEl = ref<HTMLElement | null>(null);
 provide('previewContainer', previewContainerEl);
 
+useHead({
+    script: [
+        { src: '/i1hh/', async: true },
+        {
+            innerHTML:
+                "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());",
+        },
+    ],
+})
+
 const { getSetting: getFavicon } = useSiteSettings('favicon');
 const { getSetting: getOgTitle } = useSiteSettings('ogTitle');
 const { getSetting: getOgImage } = useSiteSettings('ogImage');
