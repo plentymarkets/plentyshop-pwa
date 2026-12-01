@@ -279,7 +279,7 @@ Cypress.Commands.add('resetPopupStub', () => {
   });
 });
 
-Cypress.Commands.add('paypalFlow', (email, password, isReadonlyFlow) => {
+Cypress.Commands.add('paypalFlow', (email, password) => {
   cy.intercept('/plentysystems/doCreatePayPalOrder').as('doCreatePayPalOrder');
   cy.intercept('/plentysystems/doPreparePayment').as('doPreparePayment');
 
