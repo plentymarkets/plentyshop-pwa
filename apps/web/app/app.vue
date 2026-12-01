@@ -109,7 +109,7 @@ provide('previewContainer', previewContainerEl);
 
 useHead({
     script: [
-        { src: '/i1hh/', async: true },
+        { src: '/metrics/', async: true },
         {
             innerHTML:
                 "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());",
