@@ -283,8 +283,9 @@ Cypress.Commands.add('paypalFlow', (email, password, isReadonlyFlow) => {
   cy.intercept('/plentysystems/doCreatePayPalOrder').as('doCreatePayPalOrder');
   cy.intercept('/plentysystems/doPreparePayment').as('doPreparePayment');
 
-  const LOGIN_BTN = 'button[data-atomic-wait-task="login_with_password"]';
-  const PAY_BTN = 'button[data-atomic-wait-task="select_pay"]';
+  // PayPal serves two popup variants (depending on locale/location), so accept the selectors of both
+  const LOGIN_BTN = 'button[data-atomic-wait-task="login_with_password"], button#btnLogin';
+  const PAY_BTN = 'button[data-atomic-wait-task="select_pay"], button[data-id="payment-submit-btn"]';
 
   cy.capturePopup();
   cy.waitUntil(
