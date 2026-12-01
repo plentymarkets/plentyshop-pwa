@@ -37,6 +37,10 @@ describe('PayPal Express Flows', () => {
     cy.wait('@doLogin');
     cy.wait('@getSession');
 
+    // Login reloads the page; wait for the new page to hydrate so the cart link navigates client-side
+    cy.location('pathname').should('eq', paths.home);
+    cy.get('body.hydrated');
+
     cartPage.openCart();
     cy.env(['E2E_TEST_PAYPAL_EMAIL', 'E2E_TEST_PAYPAL_PASSWORD']).then(
       ({ E2E_TEST_PAYPAL_EMAIL, E2E_TEST_PAYPAL_PASSWORD }) => {
