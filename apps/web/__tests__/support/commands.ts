@@ -283,10 +283,8 @@ Cypress.Commands.add('paypalFlow', (email, password, isReadonlyFlow) => {
   cy.intercept('/plentysystems/doCreatePayPalOrder').as('doCreatePayPalOrder');
   cy.intercept('/plentysystems/doPreparePayment').as('doPreparePayment');
 
-  const LOGIN_BTN = isReadonlyFlow ? 'button[data-atomic-wait-task="login_with_password"]' : 'button#btnLogin';
-  const PAY_BTN = isReadonlyFlow
-    ? 'button[data-atomic-wait-task="select_pay"]'
-    : 'button[data-id="payment-submit-btn"]';
+  const LOGIN_BTN = 'button[data-atomic-wait-task="login_with_password"]';
+  const PAY_BTN = 'button[data-atomic-wait-task="select_pay"]';
 
   cy.capturePopup();
   cy.waitUntil(
