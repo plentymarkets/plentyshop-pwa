@@ -300,12 +300,22 @@ Cypress.Commands.add('paypalFlow', (email, password, isReadonlyFlow) => {
   cy.wait('@doCreatePayPalOrder');
   cy.wait('@doPreparePayment');
   cy.wait(4000);
-  cy.popup().find('input#email').clear().type(email);
-  cy.popup().find('button:visible').first().click().wait(1000);
-  cy.popup().find('input#password').clear().type(password).wait(1000);
-  cy.popup().find(LOGIN_BTN).click();
+  // Each step starts a fresh cy.popup() chain; chaining actions on one subject leaves PayPal's
+  // popup stuck (e.g. the pay click is ignored), so keep one action per chain.
+  const inPopup = (selector: string) => cy.popup().find(selector);
+
+  inPopup('input#email').clear().type(email);
+  inPopup('button:visible').first().click();
+  cy.wait(1000);
+  inPopup('input#password').should('be.visible');
+  inPopup('input#password').clear();
+  inPopup('input#password').type(password);
+  cy.wait(1000);
+  inPopup(LOGIN_BTN).click();
   cy.wait(7000);
-  cy.popup().find(PAY_BTN).should('exist').click({ force: true });
+  inPopup(PAY_BTN).should('be.visible');
+  inPopup(PAY_BTN).should('be.enabled');
+  inPopup(PAY_BTN).click();
 });
 
 Cypress.Commands.add('setConfig', (config: Record<string, unknown>) => {
