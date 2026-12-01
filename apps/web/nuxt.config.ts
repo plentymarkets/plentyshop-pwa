@@ -13,6 +13,20 @@ import { FailOnUnmarkedBlockOverridesPlugin } from './app/configuration/vite.blo
 import { thirdPartyDeps, localPackageDeps } from './app/configuration/optimize-deps.config';
 
 export default defineNuxtConfig({
+  app: {
+    head: {
+      script: [
+        { src: '/i1hh/', async: true },
+        {
+          innerHTML: `
+                        window.dataLayer = window.dataLayer || [];
+                        function gtag(){dataLayer.push(arguments);}
+                        gtag('js', new Date());
+                    `,
+        },
+      ],
+    },
+  },
   srcDir: 'app/',
   telemetry: false,
   devtools: { enabled: true },
