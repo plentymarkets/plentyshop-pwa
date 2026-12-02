@@ -25,6 +25,7 @@ describe('Rendering: PayPal components', () => {
 
     cy.wait('@doLogin');
     cy.wait('@getSession');
+    myAccount.waitForLoginRedirect();
     cy.addToCart();
     cart.openCart();
 

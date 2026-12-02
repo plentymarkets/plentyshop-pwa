@@ -23,12 +23,18 @@ export default defineConfig({
   screenshotsFolder: '__tests__/report/screenshots',
   video: false,
   chromeWebSecurity: false,
-  env: {
+  // Cypress 16 changed the default to 0; keep the previous delay so typing triggers the app's input handlers
+  keystrokeDelay: 10,
+  // Non-sensitive values readable in the browser via Cypress.expose()
+  expose: {
     DEFAULT_FEEDBACK_ITEMS_PER_PAGE: 10,
     POST_CODE_VALIDATION_COUNTRY: 'United Kingdom',
+    CONFIG_ID: process.env.CONFIG_ID || '1',
+  },
+  // Sensitive values, only readable via cy.env()
+  env: {
     E2E_TEST_PAYPAL_EMAIL: process.env.E2E_TEST_PAYPAL_EMAIL || '',
     E2E_TEST_PAYPAL_PASSWORD: process.env.E2E_TEST_PAYPAL_PASSWORD || '',
-    CONFIG_ID: process.env.CONFIG_ID || '1',
   },
   e2e: {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars

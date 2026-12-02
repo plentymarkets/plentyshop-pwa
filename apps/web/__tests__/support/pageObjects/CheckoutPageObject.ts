@@ -368,7 +368,7 @@ export class CheckoutPageObject extends PageObject {
     cy.intercept('/plentysystems/getSession').as('getSession');
     cy.intercept('/plentysystems/getShippingProvider').as('getShippingProvider');
     cy.getByTestId('payment-method-6001').should('exist').check({ force: true });
-    cy.wait(['@setPaymentProvider', '@getSession', '@getShippingProvider']);
+    cy.wait(['@setPaymentProvider', '@getSession', '@getShippingProvider'], { timeout: 20000 });
     return this;
   }
 

@@ -8,6 +8,9 @@ const checkout = new CheckoutPageObject();
 const myAccount = new MyAccountPageObject();
 const paymentStatus = new PaymentStatusScreen();
 
+// The Mollie sandbox is slow to respond, so the default 5s request timeout is too short
+const MOLLIE_REQUEST_TIMEOUT = 30_000;
+
 beforeEach(() => {
   cy.clearCookies();
   cy.addToCart();
@@ -60,12 +63,15 @@ describe('Mollie payment methods', () => {
     cy.intercept('/plentysystems/getOrder').as('getOrder');
 
     checkout.checkMolliePayPal().placeOrderButtons.click();
-    cy.wait([
-      '@doAdditionalInformation',
-      '@doPreparePayment',
-      '@doCreateMolliePaymentFromBasket',
-      '@doCreatePlentyPaymentFromMolliePayment',
-    ]);
+    cy.wait(
+      [
+        '@doAdditionalInformation',
+        '@doPreparePayment',
+        '@doCreateMolliePaymentFromBasket',
+        '@doCreatePlentyPaymentFromMolliePayment',
+      ],
+      { timeout: MOLLIE_REQUEST_TIMEOUT },
+    );
 
     paymentStatus.selectPaid();
     cy.window().then((win) => {
@@ -86,10 +92,10 @@ describe('Mollie payment methods', () => {
     cy.intercept('/plentysystems/doCreatePlentyPaymentFromMolliePayment').as('doCreatePlentyPaymentFromMolliePayment');
 
     checkout.checkMolliePayPal().placeOrderButtons.click();
-    cy.wait('@doAdditionalInformation');
-    cy.wait('@doPreparePayment');
-    cy.wait('@doCreateMolliePaymentFromBasket');
-    cy.wait('@doCreatePlentyPaymentFromMolliePayment');
+    cy.wait('@doAdditionalInformation', { timeout: MOLLIE_REQUEST_TIMEOUT });
+    cy.wait('@doPreparePayment', { timeout: MOLLIE_REQUEST_TIMEOUT });
+    cy.wait('@doCreateMolliePaymentFromBasket', { timeout: MOLLIE_REQUEST_TIMEOUT });
+    cy.wait('@doCreatePlentyPaymentFromMolliePayment', { timeout: MOLLIE_REQUEST_TIMEOUT });
 
     paymentStatus.selectFailed();
     cy.window().then((win) => {
