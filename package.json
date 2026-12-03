@@ -9,7 +9,7 @@
     "docs"
   ],
   "scripts": {
-    "postinstall": "patch-package && node ./scripts/postinstall.js",
+    "postinstall": "patch-package",
     "update:core": "npm update @plentymarkets/shop-core",
     "update:sdk": "npm update @plentymarkets/shop-api",
     "turbo:disable-telemetry": "turbo telemetry disable",
@@ -45,7 +45,6 @@
     "test:cypress-post-quarantine": "concurrently -k -s=first --names \"cypress,server\" \"npx wait-on http-get://localhost:3000 && npm run turbo:disable-telemetry && turbo run test:cypress-post-quarantine\" \"npm run start\"",
     "lhci:mobile": "lhci collect --config=lighthouserc.mobile.json && lhci assert",
     "lhci:desktop": "lhci collect --config=lighthouserc.desktop.json && lhci assert",
-    "worktree:spawn": "./scripts/spawn-worktree.sh",
     "generate:component": "./.claude/skills/code-generation/generate.sh component",
     "generate:composable": "./.claude/skills/code-generation/generate.sh composable",
     "generate:block": "./.claude/skills/code-generation/generate.sh component --with-form",
