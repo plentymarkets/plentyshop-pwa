@@ -1,5 +1,7 @@
 <template>
-  <div class="w-full p-5 overflow-x-auto break-words no-preflight" v-html="getHTMLTexts()" />
+  <NuxtLayout name="default" :breadcrumbs="breadcrumbs">
+    <div class="w-full p-5 overflow-x-auto break-words no-preflight" v-html="getHTMLTexts()" />
+  </NuxtLayout>
 </template>
 
 <script setup lang="ts">
@@ -15,8 +17,10 @@ const { getRobots, setRobotForStaticPage } = useRobots();
 
 const icon = 'page';
 setPageMeta(t('legal.declarationOfAccessibility'), icon);
+const breadcrumbs = usePageBreadcrumbs(() => t('legal.declarationOfAccessibility'), paths.declarationOfAccessibility);
 
 definePageMeta({
+  layout: false,
   pageType: 'static',
 });
 

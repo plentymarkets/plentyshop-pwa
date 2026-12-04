@@ -18,12 +18,8 @@ defineI18nRoute({
 definePageMeta({ layout: false });
 const { setPageMeta } = usePageMeta();
 
-const localePath = useLocalizedPath();
 const icon = 'page';
 setPageMeta(t('account.wishlist.heading'), icon);
 
-const breadcrumbs = computed(() => [
-  { name: t('common.labels.home'), link: localePath(paths.home) },
-  { name: t('common.labels.wishlist'), link: localePath(paths.wishlist) },
-]);
+const breadcrumbs = usePageBreadcrumbs(() => t('common.labels.wishlist'), paths.wishlist);
 </script>
