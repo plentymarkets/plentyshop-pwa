@@ -65,6 +65,7 @@ export * from './usePackstationFinder';
 export * from './usePackstationMap';
 export * from './usePageTitle';
 export * from './usePageMeta';
+export * from './usePageBreadcrumbs';
 export * from './usePages';
 export * from './usePaymentMethods';
 export * from './usePreferredDelivery';

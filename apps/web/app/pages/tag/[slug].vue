@@ -1,5 +1,5 @@
 <template>
-  <NuxtLayout name="default">
+  <NuxtLayout name="default" :breadcrumbs="breadcrumbs">
     <div class="relative" :class="{ 'pointer-events-none opacity-50': loading }">
       <SfLoaderCircular v-if="loading" class="fixed top-[50%] right-0 left-0 m-auto z-max" size="2xl" />
       <CategoryPageContent
@@ -39,6 +39,7 @@ const { data: productsCatalog, productsPerPage, loading, searchByTag } = useSear
 const { getFacetsFromURL } = useCategoryFilter();
 const slug = route.params.slug?.toString() ?? '';
 const [tagName, tagId] = slug.split('_');
+const breadcrumbs = usePageBreadcrumbs(tagName ?? '', `/tag/${slug}`);
 
 const handleQueryUpdate = async () => {
   await searchByTag(tagId ?? '', getFacetsFromURL());

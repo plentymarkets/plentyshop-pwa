@@ -1,5 +1,7 @@
 <template>
-  <div class="w-full p-5 overflow-x-auto break-words no-preflight" v-html="getHTMLTexts()" />
+  <NuxtLayout name="default" :breadcrumbs="breadcrumbs">
+    <div class="w-full p-5 overflow-x-auto break-words no-preflight" v-html="getHTMLTexts()" />
+  </NuxtLayout>
 </template>
 
 <script setup lang="ts">
@@ -15,8 +17,10 @@ const { setPageMeta } = usePageMeta();
 
 const icon = 'page';
 setPageMeta(t('legal.legalDisclosure'), icon);
+const breadcrumbs = usePageBreadcrumbs(() => t('legal.legalDisclosure'), paths.legalDisclosure);
 
 definePageMeta({
+  layout: false,
   pageType: 'static',
 });
 

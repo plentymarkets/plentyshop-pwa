@@ -1,5 +1,5 @@
 <template>
-  <NuxtLayout name="default">
+  <NuxtLayout name="default" :breadcrumbs="breadcrumbs">
     <div data-testid="search-results" class="relative" :class="{ 'pointer-events-none opacity-50': loading }">
       <SfLoaderCircular v-if="loading" class="fixed top-[50%] right-0 left-0 m-auto z-max" size="2xl" />
       <CategoryPageContent
@@ -37,6 +37,7 @@ definePageMeta({
 });
 
 const route = useRoute();
+const breadcrumbs = usePageBreadcrumbs(() => t('common.actions.search'), paths.search);
 const { getSearch, data: productsCatalog, productsPerPage, loading } = useSearch();
 const { getFacetsFromURL } = useCategoryFilter();
 
