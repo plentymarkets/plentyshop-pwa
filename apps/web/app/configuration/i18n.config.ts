@@ -23,7 +23,6 @@ export const getLocales = (): LocaleObject[] => {
     { code: 'sk', language: 'sk-SK', file: 'sk.json' },
     { code: 'cn', language: 'zh-CN', file: 'cn.json' },
     { code: 'vn', language: 'vi-VN', file: 'vn.json' },
-    /*
     { code: 'fi', language: 'fi-FI', file: 'fi.json' },
     { code: 'ga', language: 'ga-IE', file: 'ga.json' },
     { code: 'lt', language: 'lt-LT', file: 'lt.json' },
@@ -31,7 +30,6 @@ export const getLocales = (): LocaleObject[] => {
     { code: 'et', language: 'et-EE', file: 'et.json' },
     { code: 'hr', language: 'hr-HR', file: 'hr.json' },
     { code: 'hu', language: 'hu-HU', file: 'hu.json' },
-     */
   ];
 
   allLocales.forEach((locale) => {
