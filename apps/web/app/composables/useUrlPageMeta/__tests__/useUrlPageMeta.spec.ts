@@ -52,9 +52,10 @@ const { getAvailableLocalesMock } = vi.hoisted(() => ({
 }));
 mockNuxtImport('useLocalization', () => () => ({ getAvailableLocales: getAvailableLocalesMock }));
 
-const maxIndexedPage = { value: 1 };
 const { getNumberSettingMock } = vi.hoisted(() => ({ getNumberSettingMock: vi.fn() }));
 mockNuxtImport('useSiteSettings', () => () => ({ getNumberSetting: getNumberSettingMock }));
+// Simulates a setting that is not set: the real getNumberSetting returns the given fallback.
+const returnFallback = (fallback: number) => fallback;
 
 const i18nHolder = { current: { defaultLocale: 'en', locale: ref('en') } as Record<string, unknown> };
 mockNuxtImport('useNuxtApp', () => () => {
@@ -109,7 +110,7 @@ describe('useUrlPageMeta', () => {
     localePathMock.mockClear();
     applyTrailingSlashMock.mockClear();
     getNumberSettingMock.mockReset();
-    getNumberSettingMock.mockImplementation((fallback: number) => maxIndexedPage.value || fallback);
+    getNumberSettingMock.mockImplementation(returnFallback);
     await navigateToRoute('/category');
     i18nHolder.current = { defaultLocale: 'en', locale: ref('en') };
   });
@@ -212,8 +213,17 @@ describe('useUrlPageMeta', () => {
   });
 
   describe('getCategoryRobotsContent', () => {
+    const categoryRobots = 'index, follow';
+    const noIndexRobots = 'noindex, follow';
+
+    const getRobotsContentForPage = async (page: number) => {
+      await navigateToRoute(`/category?page=${page}`);
+      const { getCategoryRobotsContent } = useUrlPageMeta();
+      return getCategoryRobotsContent(ref(buildFacet())).value;
+    };
+
     beforeEach(() => {
-      maxIndexedPage.value = 1;
+      vi.spyOn(categoryGetters, 'getCategoryRobots').mockReturnValue(categoryRobots);
     });
 
     it('should return an empty string when the facet has no category', () => {
@@ -223,23 +233,42 @@ describe('useUrlPageMeta', () => {
       expect(robotsContent.value).toBe('');
     });
 
-    it("should return the category's own robots setting within the indexed page range", () => {
-      vi.spyOn(categoryGetters, 'getCategoryRobots').mockReturnValue('index, follow');
-
+    it("should return the category's own robots value on the first page", () => {
       const { getCategoryRobotsContent } = useUrlPageMeta();
       const robotsContent = getCategoryRobotsContent(ref(buildFacet()));
 
-      expect(robotsContent.value).toBe('index, follow');
+      expect(robotsContent.value).toBe(categoryRobots);
     });
 
-    it('should return "noindex, follow" once the current page exceeds the max indexed page', async () => {
-      await navigateToRoute('/category?page=3');
-      maxIndexedPage.value = 1;
+    it('should index only the first page when the setting is not set', async () => {
+      expect(await getRobotsContentForPage(1)).toBe(categoryRobots);
+      expect(await getRobotsContentForPage(2)).toBe(noIndexRobots);
+    });
 
-      const { getCategoryRobotsContent } = useUrlPageMeta();
-      const robotsContent = getCategoryRobotsContent(ref(buildFacet()));
+    it('should use the category robots up to and including the configured page', async () => {
+      getNumberSettingMock.mockReturnValue(3);
 
-      expect(robotsContent.value).toBe('noindex, follow');
+      expect(await getRobotsContentForPage(3)).toBe(categoryRobots);
+    });
+
+    it('should return "noindex, follow" after the configured page', async () => {
+      getNumberSettingMock.mockReturnValue(3);
+
+      expect(await getRobotsContentForPage(4)).toBe(noIndexRobots);
+    });
+
+    it('should use the category robots on every page when the setting is 0', async () => {
+      getNumberSettingMock.mockReturnValue(0);
+
+      expect(await getRobotsContentForPage(1)).toBe(categoryRobots);
+      expect(await getRobotsContentForPage(50)).toBe(categoryRobots);
+    });
+
+    it('should index only the first page when the setting is negative', async () => {
+      getNumberSettingMock.mockReturnValue(-5);
+
+      expect(await getRobotsContentForPage(1)).toBe(categoryRobots);
+      expect(await getRobotsContentForPage(2)).toBe(noIndexRobots);
     });
   });
 });

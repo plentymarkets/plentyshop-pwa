@@ -39,7 +39,7 @@ export const createSiteSettingsLogic = (
   };
 
   const getNumberSetting: GetNumberSetting = (fallback = 0) => {
-    const value = getSetting();
+    const value = getSetting().trim();
     if (value === '') return fallback;
     const parsed = Number(value);
     return Number.isNaN(parsed) ? fallback : parsed;

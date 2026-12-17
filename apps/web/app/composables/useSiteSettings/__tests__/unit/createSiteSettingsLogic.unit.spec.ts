@@ -115,6 +115,13 @@ describe('createSiteSettingsLogic', () => {
       expect(logic.getNumberSetting(-1)).toBe(-1);
     });
 
+    it('returns the fallback instead of 0 when the setting is whitespace only', () => {
+      const state = makeState({ initialData: { categoryId: '  \t' } });
+      const logic = createSiteSettingsLogic('categoryId', state, makeDeps());
+
+      expect(logic.getNumberSetting(7)).toBe(7);
+    });
+
     it('returns the fallback when the setting is not a valid number', () => {
       const state = makeState({ initialData: { categoryId: 'not-a-number' } });
       const logic = createSiteSettingsLogic('categoryId', state, makeDeps());
