@@ -110,7 +110,7 @@ describe('useUrlPageMeta', () => {
     localePathMock.mockClear();
     applyTrailingSlashMock.mockClear();
     getNumberSettingMock.mockReset();
-    getNumberSettingMock.mockImplementation((fallback: number) => maxIndexedPage.value || fallback);
+    getNumberSettingMock.mockImplementation(returnFallback);
     await navigateToRoute('/category');
     i18nHolder.current = { defaultLocale: 'en', locale: ref('en') };
   });
@@ -222,11 +222,8 @@ describe('useUrlPageMeta', () => {
       return getCategoryRobotsContent(ref(buildFacet())).value;
     };
 
-    beforeEach(async () => {
-      getNumberSettingMock.mockReset();
-      getNumberSettingMock.mockImplementation(returnFallback);
+    beforeEach(() => {
       vi.spyOn(categoryGetters, 'getCategoryRobots').mockReturnValue(categoryRobots);
-      await navigateToRoute('/category');
     });
 
     it('should return an empty string when the facet has no category', () => {
