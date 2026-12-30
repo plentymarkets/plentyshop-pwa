@@ -9,9 +9,13 @@
       <SfSwitch
         v-model="allowWithoutPurchase"
         data-testid="editor-review-allow-without-purchase"
+        :disabled="allowGuests"
         :class="switchClass"
       />
     </div>
+    <p v-if="allowGuests" class="text-sm text-gray-600" data-testid="editor-review-without-purchase-hint">
+      {{ getEditorTranslation('without-purchase-forced-hint') }}
+    </p>
   </div>
 </template>
 
@@ -19,18 +23,24 @@
 import { SfSwitch } from '@storefront-ui/vue';
 
 const switchClass =
-  'checked:bg-editor-button checked:before:hover:bg-editor-button checked:border-gray-500 checked:hover:border:bg-gray-700 hover:border-gray-700 hover:before:bg-gray-700 checked:hover:bg-gray-300 checked:hover:border-gray-400';
+  'checked:bg-editor-button checked:before:hover:bg-editor-button checked:border-gray-500 checked:hover:border:bg-gray-700 hover:border-gray-700 hover:before:bg-gray-700 checked:hover:bg-gray-300 checked:hover:border-gray-400 disabled:opacity-50 disabled:cursor-not-allowed';
 
 const guests = useSiteSettings('reviewAllowGuests');
 const withoutPurchase = useSiteSettings('reviewAllowWithoutPurchase');
 
 const allowGuests = computed({
   get: () => guests.getBooleanSetting(),
-  set: (value: boolean) => guests.updateSetting(value.toString()),
+  set: (value: boolean) => {
+    guests.updateSetting(value.toString());
+    // Guests cannot prove a purchase, so allowing guests always allows reviews without a purchase.
+    if (value) {
+      withoutPurchase.updateSetting('true');
+    }
+  },
 });
 
 const allowWithoutPurchase = computed({
-  get: () => withoutPurchase.getBooleanSetting(),
+  get: () => allowGuests.value || withoutPurchase.getBooleanSetting(),
   set: (value: boolean) => withoutPurchase.updateSetting(value.toString()),
 });
 </script>
@@ -39,11 +49,13 @@ const allowWithoutPurchase = computed({
 {
   "en": {
     "allow-guests-label": "Allow reviews by guests",
-    "allow-without-purchase-label": "Allow reviews without a purchase"
+    "allow-without-purchase-label": "Allow reviews without a purchase",
+    "without-purchase-forced-hint": "Always on while reviews by guests are allowed, because guests can't prove a purchase."
   },
   "de": {
     "allow-guests-label": "Allow reviews by guests",
-    "allow-without-purchase-label": "Allow reviews without a purchase"
+    "allow-without-purchase-label": "Allow reviews without a purchase",
+    "without-purchase-forced-hint": "Always on while reviews by guests are allowed, because guests can't prove a purchase."
   }
 }
 </i18n>

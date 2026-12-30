@@ -8,32 +8,67 @@ mockNuxtImport('useSiteSettings', () => useSiteSettingsMock);
 mockNuxtImport('getEditorTranslation', () => (key: string) => key);
 
 describe('ReviewPermissions', () => {
-  const settings: Record<
-    string,
-    { getBooleanSetting: ReturnType<typeof vi.fn>; updateSetting: ReturnType<typeof vi.fn> }
-  > = {};
+  const values: Record<string, string> = {};
+  const updateSetting: Record<string, ReturnType<typeof vi.fn>> = {};
+
+  const storeValue = (key: string) => (value: string) => {
+    values[key] = value;
+  };
+
+  const withoutPurchaseSwitch = (wrapper: ReturnType<typeof mount>) =>
+    wrapper.find('[data-testid="editor-review-allow-without-purchase"]').element as HTMLInputElement;
 
   beforeEach(() => {
     vi.clearAllMocks();
+    values.reviewAllowGuests = 'false';
+    values.reviewAllowWithoutPurchase = 'false';
     useSiteSettingsMock.mockImplementation((key: string) => {
-      settings[key] = { getBooleanSetting: vi.fn().mockReturnValue(false), updateSetting: vi.fn() };
-      return settings[key];
+      updateSetting[key] = vi.fn(storeValue(key));
+      return {
+        getBooleanSetting: () => values[key] === 'true',
+        updateSetting: updateSetting[key],
+      };
     });
   });
 
-  it('should stage true when guest reviews are enabled', async () => {
+  it('should stage true for both settings when guest reviews are enabled', async () => {
     const wrapper = mount(ReviewPermissions);
 
     await wrapper.find('[data-testid="editor-review-allow-guests"]').setValue(true);
 
-    expect(settings.reviewAllowGuests?.updateSetting).toHaveBeenCalledWith('true');
+    expect(updateSetting.reviewAllowGuests).toHaveBeenCalledWith('true');
+    expect(updateSetting.reviewAllowWithoutPurchase).toHaveBeenCalledWith('true');
   });
 
-  it('should stage true when reviews without a purchase are enabled', async () => {
+  it('should show reviews without a purchase as on and disabled while guest reviews are allowed', () => {
+    values.reviewAllowGuests = 'true';
+
     const wrapper = mount(ReviewPermissions);
+
+    expect(withoutPurchaseSwitch(wrapper).checked).toBe(true);
+    expect(withoutPurchaseSwitch(wrapper).disabled).toBe(true);
+    expect(wrapper.find('[data-testid="editor-review-without-purchase-hint"]').exists()).toBe(true);
+  });
+
+  it('should let reviews without a purchase be changed while guest reviews are not allowed', async () => {
+    const wrapper = mount(ReviewPermissions);
+
+    expect(withoutPurchaseSwitch(wrapper).disabled).toBe(false);
+    expect(wrapper.find('[data-testid="editor-review-without-purchase-hint"]').exists()).toBe(false);
 
     await wrapper.find('[data-testid="editor-review-allow-without-purchase"]').setValue(true);
 
-    expect(settings.reviewAllowWithoutPurchase?.updateSetting).toHaveBeenCalledWith('true');
+    expect(updateSetting.reviewAllowWithoutPurchase).toHaveBeenCalledWith('true');
+  });
+
+  it('should not change reviews without a purchase when guest reviews are disabled', async () => {
+    values.reviewAllowGuests = 'true';
+    values.reviewAllowWithoutPurchase = 'true';
+    const wrapper = mount(ReviewPermissions);
+
+    await wrapper.find('[data-testid="editor-review-allow-guests"]').setValue(false);
+
+    expect(updateSetting.reviewAllowGuests).toHaveBeenCalledWith('false');
+    expect(updateSetting.reviewAllowWithoutPurchase).not.toHaveBeenCalled();
   });
 });
