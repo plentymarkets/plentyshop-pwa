@@ -21,8 +21,8 @@
     </header>
 
     <div class="w-full">
-      <template v-if="isAuthorized">
-        <UiDeleteReview v-if="isDeleteModal" />
+      <template v-if="canWriteReview">
+        <UiDeleteReview v-if="isDeleteModal && isAuthorized" />
         <ReviewForm v-else :review-item="review" />
       </template>
       <template v-else>
@@ -49,6 +49,9 @@ const isDeleteModal = computed(() =>
   ),
 );
 
+const { getBooleanSetting: getAllowGuestsSetting } = useSiteSettings('reviewAllowGuests');
+const canWriteReview = computed(() => isAuthorized.value || (getAllowGuestsSetting() && !isDeleteModal.value));
+
 const isLogin = ref(true);
-const dataTestId = computed(() => (isAuthorized.value ? 'review' : 'login') + '-modal');
+const dataTestId = computed(() => (canWriteReview.value ? 'review' : 'login') + '-modal');
 </script>

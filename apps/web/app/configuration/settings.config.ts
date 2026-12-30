@@ -122,4 +122,8 @@ export default {
   enableSingleProductUrlScheme: process.env.NUXT_PUBLIC_ENABLE_SINGLE_PRODUCT_URL_SCHEME === 'true',
   enableOrderChangePaymentMethod: process.env.NUXT_PUBLIC_ENABLE_ORDER_CHANGE_PAYMENT_METHOD !== 'false',
   enableLastSeenTracking: process.env.NUXT_PUBLIC_ENABLE_LAST_SEEN_TRACKING === 'true',
+  reviewAutoPublish: process.env.NUXT_PUBLIC_REVIEW_AUTO_PUBLISH || 'no',
+  reviewAllowGuests: process.env.NUXT_PUBLIC_REVIEW_ALLOW_GUESTS === 'true',
+  reviewAllowWithoutPurchase: process.env.NUXT_PUBLIC_REVIEW_ALLOW_WITHOUT_PURCHASE === 'true',
+  reviewShowEmptyStars: process.env.NUXT_PUBLIC_REVIEW_SHOW_EMPTY_STARS !== 'false',
 };

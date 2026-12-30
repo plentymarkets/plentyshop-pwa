@@ -1131,7 +1131,8 @@
     "hideAnswers": "Hide answers",
     "notification": {
       "answerSuccess": "Your answer has been submitted.",
-      "success": "Your review has been submitted."
+      "success": "Your review has been submitted.",
+      "successPendingApproval": "Your review has been submitted. It will be published after it has been checked."
     },
     "reviewAuthor": "Your name (optional)",
     "reviewText": "Item review (optional)",

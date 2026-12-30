@@ -112,7 +112,7 @@
           </div>
         </template>
         <template v-if="key === 'rating' && configuration?.fields?.rating">
-          <div class="flex items-center pt-1 gap-1 mb-2">
+          <div v-if="showRating" class="flex items-center pt-1 gap-1 mb-2" data-testid="productcard-rating">
             <SfRating size="xs" :half-increment="true" :value="rating ?? 0" :max="5" />
             <SfCounter size="xs">{{ ratingCount }}</SfCounter>
           </div>
@@ -232,6 +232,8 @@ const name = computed(
 const manufacturer = computed(() => productGetters.getManufacturer(product.value));
 const ratingCount = computed(() => productGetters.getTotalReviews(product.value));
 const rating = computed(() => productGetters.getAverageRating(product.value, 'half'));
+const { getBooleanSetting: getShowEmptyStarsSetting } = useSiteSettings('reviewShowEmptyStars');
+const showRating = computed(() => ratingCount.value > 0 || getShowEmptyStarsSetting(true));
 const shortDescription = computed(() => productGetters.getShortDescription(product.value) || '');
 const autoOrderParams = computed(() => {
   return productGetters.hasOrderPropertiesRequiredAndPreselected(product.value)

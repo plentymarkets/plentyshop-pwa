@@ -109,10 +109,19 @@ export const useProductReviews: UseProductReviews = (itemId: number, productVari
     closeReviewModal();
 
     const { send } = useNotification();
+    const { getSetting: getAutoPublishSetting } = useSiteSettings('reviewAutoPublish');
+    const { isAuthorized } = useCustomer();
 
     try {
       await useSdk().plentysystems.doReview(params);
-      send({ type: 'positive', message: t('review.notification.success') });
+      const isPublished = isReviewPublishedImmediately(
+        toReviewAutoPublish(getAutoPublishSetting()),
+        isAuthorized.value,
+      );
+      send({
+        type: 'positive',
+        message: t(isPublished ? 'review.notification.success' : 'review.notification.successPendingApproval'),
+      });
       await fetchReviews();
       await fetchAuthenticatedReviews();
     } catch (error) {
