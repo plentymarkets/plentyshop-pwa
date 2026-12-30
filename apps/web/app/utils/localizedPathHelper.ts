@@ -17,7 +17,7 @@ const splitPath = (path: string) => {
  *
  * Since `@nuxtjs/i18n` 10.6.0 a localized route is resolved by route name instead of by path, which makes
  * vue-router run the segment values through `encodeParam()`. Routes whose params legitimately contain a
- * slash — such as the single product URL scheme route `'/:slug*:sep(/a-|_):itemId'` — therefore come back
+ * slash — such as the single product URL scheme route `'/:slug(.*?)?:sep(/a-|_):itemId'` — therefore come back
  * with `%2F` where the source path had `/`, producing links that 404.
  *
  * Only the path is decoded, never the query string or hash, and only when the requested path did not

@@ -79,7 +79,7 @@
     "nuxt-color-picker": "^1.2.8",
     "nuxt-swiper": "^1.2.2",
     "vue-multiselect": "^3.5.0",
-    "vue-router": "^5.0.4",
+    "vue-router": "^5.7.7",
     "vue-tel-input": "^9.8.0",
     "vue-tsc": "^3.3.11",
     "vuedraggable": "^4.1.0",
