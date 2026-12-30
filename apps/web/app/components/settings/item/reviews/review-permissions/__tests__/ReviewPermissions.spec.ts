@@ -61,7 +61,7 @@ describe('ReviewPermissions', () => {
     expect(updateSetting.reviewAllowWithoutPurchase).toHaveBeenCalledWith('true');
   });
 
-  it('should not change reviews without a purchase when guest reviews are disabled', async () => {
+  it('should not change reviews without a purchase when saved guest reviews are disabled', async () => {
     values.reviewAllowGuests = 'true';
     values.reviewAllowWithoutPurchase = 'true';
     const wrapper = mount(ReviewPermissions);
@@ -70,5 +70,28 @@ describe('ReviewPermissions', () => {
 
     expect(updateSetting.reviewAllowGuests).toHaveBeenCalledWith('false');
     expect(updateSetting.reviewAllowWithoutPurchase).not.toHaveBeenCalled();
+  });
+
+  it('should restore reviews without a purchase when guest reviews are enabled and disabled again', async () => {
+    const wrapper = mount(ReviewPermissions);
+    const guestsSwitch = wrapper.find('[data-testid="editor-review-allow-guests"]');
+
+    await guestsSwitch.setValue(true);
+    await guestsSwitch.setValue(false);
+
+    expect(updateSetting.reviewAllowWithoutPurchase).toHaveBeenLastCalledWith('false');
+    expect(values.reviewAllowWithoutPurchase).toBe('false');
+    expect(withoutPurchaseSwitch(wrapper).checked).toBe(false);
+  });
+
+  it('should give both switches an accessible name', () => {
+    const wrapper = mount(ReviewPermissions);
+
+    expect(wrapper.find('[data-testid="editor-review-allow-guests"]').attributes('aria-label')).toBe(
+      'allow-guests-label',
+    );
+    expect(wrapper.find('[data-testid="editor-review-allow-without-purchase"]').attributes('aria-label')).toBe(
+      'allow-without-purchase-label',
+    );
   });
 });

@@ -2,13 +2,19 @@
   <div class="py-2 flex flex-col">
     <div class="flex justify-between items-center mb-2">
       <UiFormLabel>{{ getEditorTranslation('allow-guests-label') }}</UiFormLabel>
-      <SfSwitch v-model="allowGuests" data-testid="editor-review-allow-guests" :class="switchClass" />
+      <SfSwitch
+        v-model="allowGuests"
+        data-testid="editor-review-allow-guests"
+        :aria-label="getEditorTranslation('allow-guests-label')"
+        :class="switchClass"
+      />
     </div>
     <div class="flex justify-between items-center mb-2">
       <UiFormLabel>{{ getEditorTranslation('allow-without-purchase-label') }}</UiFormLabel>
       <SfSwitch
         v-model="allowWithoutPurchase"
         data-testid="editor-review-allow-without-purchase"
+        :aria-label="getEditorTranslation('allow-without-purchase-label')"
         :disabled="allowGuests"
         :class="switchClass"
       />
@@ -28,13 +34,22 @@ const switchClass =
 const guests = useSiteSettings('reviewAllowGuests');
 const withoutPurchase = useSiteSettings('reviewAllowWithoutPurchase');
 
+/** Value of `reviewAllowWithoutPurchase` before guests were allowed in this session, restored when guests are disallowed again. */
+const withoutPurchaseBeforeGuests = ref<string | null>(null);
+
 const allowGuests = computed({
   get: () => guests.getBooleanSetting(),
   set: (value: boolean) => {
     guests.updateSetting(value.toString());
-    // Guests cannot prove a purchase, so allowing guests always allows reviews without a purchase.
+    // Anonymous guests can't prove a purchase, so allowing guests always allows reviews without a purchase.
     if (value) {
+      withoutPurchaseBeforeGuests.value = withoutPurchase.getBooleanSetting().toString();
       withoutPurchase.updateSetting('true');
+      return;
+    }
+    if (withoutPurchaseBeforeGuests.value !== null) {
+      withoutPurchase.updateSetting(withoutPurchaseBeforeGuests.value);
+      withoutPurchaseBeforeGuests.value = null;
     }
   },
 });
@@ -50,12 +65,12 @@ const allowWithoutPurchase = computed({
   "en": {
     "allow-guests-label": "Allow reviews by guests",
     "allow-without-purchase-label": "Allow reviews without a purchase",
-    "without-purchase-forced-hint": "Always on while reviews by guests are allowed, because guests can't prove a purchase."
+    "without-purchase-forced-hint": "Always on while reviews by guests are allowed, because anonymous guests can't prove a purchase."
   },
   "de": {
     "allow-guests-label": "Allow reviews by guests",
     "allow-without-purchase-label": "Allow reviews without a purchase",
-    "without-purchase-forced-hint": "Always on while reviews by guests are allowed, because guests can't prove a purchase."
+    "without-purchase-forced-hint": "Always on while reviews by guests are allowed, because anonymous guests can't prove a purchase."
   }
 }
 </i18n>

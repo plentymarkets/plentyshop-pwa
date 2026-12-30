@@ -145,9 +145,12 @@ const tooltipReplyLabel = (reply: ReviewItem) =>
   reviewGetters.getReviewVisibility(reply) ? t('review.tooltipVisibilityOn') : t('review.tooltipVisibilityOff');
 
 const isAnswerEditable = (replyItem: ReviewItem) =>
-  replyItem.sourceRelation?.[0]?.feedbackRelationSourceId === user.value?.id?.toString();
+  isAuthorized.value && replyItem.sourceRelation?.[0]?.feedbackRelationSourceId === user.value?.id?.toString();
 
+// Without the login check a guest matches any review without a source relation (undefined === undefined).
 const isEditable = computed(
-  () => reviewItem.value.sourceRelation?.[0]?.feedbackRelationSourceId?.toString() === user.value?.id?.toString(),
+  () =>
+    isAuthorized.value &&
+    reviewItem.value.sourceRelation?.[0]?.feedbackRelationSourceId?.toString() === user.value?.id?.toString(),
 );
 </script>
