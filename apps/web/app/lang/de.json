@@ -1131,7 +1131,8 @@
     "hideAnswers": "Antworten ausblenden",
     "notification": {
       "answerSuccess": "Ihre Antwort wurde übermittelt.",
-      "success": "Ihre Bewertung wurde übermittelt."
+      "success": "Ihre Bewertung wurde übermittelt.",
+      "successPendingApproval": "Ihre Bewertung wurde übermittelt. Sie wird nach einer Prüfung veröffentlicht."
     },
     "reviewAuthor": "Ihr Name (optional)",
     "reviewText": "Artikelbewertung (optional)",

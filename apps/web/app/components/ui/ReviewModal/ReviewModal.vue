@@ -21,7 +21,7 @@
     </header>
 
     <div class="w-full">
-      <template v-if="isAuthorized">
+      <template v-if="canWriteReview">
         <UiDeleteReview v-if="isDeleteModal" />
         <ReviewForm v-else :review-item="review" />
       </template>
@@ -49,6 +49,14 @@ const isDeleteModal = computed(() =>
   ),
 );
 
+const { getBooleanSetting: getAllowGuestsSetting } = useSiteSettings('reviewAllowGuests');
+/** Guests may only create reviews. Editing and deleting stay limited to logged-in customers. */
+const canWriteReview = computed(
+  () =>
+    isAuthorized.value ||
+    (getAllowGuestsSetting() && modalType.value === defaults.DEFAULT_REVIEW_MODAL_TYPES.createReview),
+);
+
 const isLogin = ref(true);
-const dataTestId = computed(() => (isAuthorized.value ? 'review' : 'login') + '-modal');
+const dataTestId = computed(() => (canWriteReview.value ? 'review' : 'login') + '-modal');
 </script>

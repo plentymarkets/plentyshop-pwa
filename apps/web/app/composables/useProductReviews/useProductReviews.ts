@@ -83,7 +83,7 @@ export const useProductReviews: UseProductReviews = (itemId: number, productVari
         }),
       );
       useHandleError(error.value ?? null);
-      const authenticatedFeedbacks = data?.value?.data?.feedbacks ?? state.value.authenticatedData.feedbacks;
+      const authenticatedFeedbacks = data?.value?.data?.feedbacks ?? state.value.authenticatedData.feedbacks ?? [];
       state.value.authenticatedData.feedbacks = authenticatedFeedbacks.filter((feedback) => !feedback.isVisible);
 
       return state.value.authenticatedData;
@@ -104,17 +104,38 @@ export const useProductReviews: UseProductReviews = (itemId: number, productVari
     await fetchProductAuthenticatedReviews(itemId, productVariationId ?? 0);
   };
 
+  /** Guests have no own reviews to load, and the authenticated endpoint is not meant for them. */
+  const refreshReviews = async () => {
+    await fetchReviews();
+    if (useCustomer().isAuthorized.value) {
+      await fetchAuthenticatedReviews();
+    }
+  };
+
+  /**
+   * Shows the success message after a review was saved. Says the review waits for approval
+   * when the `reviewAutoPublish` setting does not publish it immediately for the current customer.
+   */
+  const notifyReviewSaved = () => {
+    const { getSetting: getAutoPublishSetting } = useSiteSettings('reviewAutoPublish');
+    const isPublished = isReviewPublishedImmediately(
+      toReviewAutoPublish(getAutoPublishSetting()),
+      useCustomer().isAuthorized.value,
+    );
+    useNotification().send({
+      type: 'positive',
+      message: t(isPublished ? 'review.notification.success' : 'review.notification.successPendingApproval'),
+    });
+  };
+
   const createProductReview: CreateProductReview = async (params: CreateReviewParams) => {
     state.value.loading = true;
     closeReviewModal();
 
-    const { send } = useNotification();
-
     try {
       await useSdk().plentysystems.doReview(params);
-      send({ type: 'positive', message: t('review.notification.success') });
-      await fetchReviews();
-      await fetchAuthenticatedReviews();
+      notifyReviewSaved();
+      await refreshReviews();
     } catch (error) {
       useHandleError(error as ApiError);
     } finally {
@@ -143,13 +164,10 @@ export const useProductReviews: UseProductReviews = (itemId: number, productVari
     state.value.loading = true;
     closeReviewModal();
 
-    const { send } = useNotification();
-
     try {
       await useSdk().plentysystems.setReview(params);
-      send({ type: 'positive', message: t('review.notification.success') });
-      await fetchReviews();
-      await fetchAuthenticatedReviews();
+      notifyReviewSaved();
+      await refreshReviews();
     } catch (error) {
       useHandleError(error as ApiError);
     } finally {

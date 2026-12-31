@@ -1,3 +1,4 @@
+import type { Product } from '@plentymarkets/shop-api';
 import { mount } from '@vue/test-utils';
 import { mockNuxtImport } from '@nuxt/test-utils/runtime';
 import { UiProductCard } from '#components';
@@ -99,5 +100,40 @@ describe('<ProductCard />', () => {
     });
 
     expect(wrapper.text()).not.toContain('10');
+  });
+
+  describe('rating stars', () => {
+    const productWithFeedbackCount = (feedbackCount: number) =>
+      ({
+        ...ProductMock,
+        item: { ...ProductMock.item, feedbackCount },
+      }) as unknown as Product;
+    const setShowEmptyStars = (value: string) => useSiteSettings('reviewShowEmptyStars').updateSetting(value);
+
+    afterEach(() => {
+      setShowEmptyStars('true');
+    });
+
+    it('should show stars for an item without reviews by default', () => {
+      const wrapper = mount(UiProductCard, { props: { product: productWithFeedbackCount(0) } });
+
+      expect(wrapper.find('[data-testid="productcard-rating"]').exists()).toBe(true);
+    });
+
+    it('should hide stars for an item without reviews when empty stars are disabled', () => {
+      setShowEmptyStars('false');
+
+      const wrapper = mount(UiProductCard, { props: { product: productWithFeedbackCount(0) } });
+
+      expect(wrapper.find('[data-testid="productcard-rating"]').exists()).toBe(false);
+    });
+
+    it('should show stars for an item with reviews when empty stars are disabled', () => {
+      setShowEmptyStars('false');
+
+      const wrapper = mount(UiProductCard, { props: { product: productWithFeedbackCount(3) } });
+
+      expect(wrapper.find('[data-testid="productcard-rating"]').exists()).toBe(true);
+    });
   });
 });
